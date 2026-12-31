@@ -673,6 +673,25 @@
     const CUTOUT_IDS = new Set(['cow', 'cat', 'dog', 'sheep', 'duck', 'rabbit', 'chick', 'lion']);
     const isCutout = (id) => CUTOUT_IDS.has(id);
 
+    const SOUND_FILES = {
+      cow: 'sounds/cow.ogg',
+      cat: 'sounds/cat.ogg',
+      dog: 'sounds/dog.ogg',
+      sheep: 'sounds/sheep.ogg',
+      duck: 'sounds/duck.mp3',
+      horse: 'sounds/horse.ogg',
+      chick: 'sounds/chick.ogg',
+      lion: 'sounds/lion.ogg',
+      bear: 'sounds/bear.mp3',
+      monkey: 'sounds/monkey.ogg',
+      eleph: 'sounds/eleph.ogg',
+      frog: 'sounds/frog.ogg',
+      dolph: 'sounds/dolph.wav',
+      whale: 'sounds/whale.ogg',
+      owl: 'sounds/owl.ogg',
+      bee: 'sounds/bee.opus',
+    };
+
     const ALL_FOODS = ['🌿','🐟','🦴','🍀','🍞','🥕','🍎','🌽','🍖','🍯','🍌','🥜','🥬','🌸'];
     const PRAISE = ['Aferin!', 'Harikasın!', 'Süpersin!', 'Çok güzel!', 'Yaşasın!'];
 
@@ -733,6 +752,45 @@
         default:        tone('sine', 440, 560, 0.18, 0.09);
       }
     }
+    let activeAudio = null;
+    let activeAudioTimer = null;
+
+    function stopAnimalAudio() {
+      clearTimeout(activeAudioTimer);
+      if (activeAudio) {
+        try { activeAudio.pause(); activeAudio.currentTime = 0; } catch {}
+        activeAudio = null;
+      }
+    }
+
+    function playRealAnimalSound(animalOrId) {
+      if (!save.sfx) return;
+      const a = typeof animalOrId === 'string' ? ANIMALS.find((x) => x.id === animalOrId) : animalOrId;
+      if (!a) return;
+      stopAnimalAudio();
+      // Türkçe konuşmayı sustur ki gerçek hayvan sesi net duyulsun
+      try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+      const src = SOUND_FILES[a.id];
+      if (src) {
+        const audio = new Audio(src);
+        audio.volume = 1.0;
+        activeAudio = audio;
+        const p = audio.play();
+        if (p && typeof p.catch === 'function') {
+          p.catch(() => {
+            if (activeAudio === audio) activeAudio = null;
+            playAnimalSynth(a.synth);
+          });
+        }
+        // Uzun doğa kayıtlarını 4.5 sn sonra yumuşakça durdur
+        activeAudioTimer = setTimeout(() => {
+          if (activeAudio === audio) stopAnimalAudio();
+        }, 4500);
+      } else {
+        playAnimalSynth(a.synth);
+      }
+    }
+
     function playCelebrate() { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.16, 0.1, i * 0.07)); }
     function playBubblePop() { tone('sine', 480, 1280, 0.09, 0.11); }
     function playGentleNope() { tone('sine', 290, 240, 0.15, 0.07); }
@@ -783,6 +841,7 @@
 
     function showScreen(name) {
       stopBubbles();
+      stopAnimalAudio();
       activeScreen = name;
       $('infoPop').classList.add('hidden');
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
@@ -834,6 +893,7 @@
       $('infoPop').classList.add('hidden');
       if (!save.stickers.includes(a.id)) { save.stickers.push(a.id); persist(); updateHeader(); }
       if (shouldSpeak) {
+        stopAnimalAudio();
         speakTR(a.name); // Yana kaydırdıkça otomatik olarak hayvanın adını söyler!
       }
     }
@@ -865,8 +925,7 @@
       if (slide) { slide.classList.remove('bounce'); void slide.offsetWidth; slide.classList.add('bounce'); }
       const btn = $('cornerSpeakerBtn');
       btn.classList.remove('playing'); void btn.offsetWidth; btn.classList.add('playing');
-      playAnimalSynth(a.synth);
-      setTimeout(() => speakTR(a.soundWord), 340);
+      playRealAnimalSound(a);
     }
 
     $('cornerSpeakerBtn').addEventListener('click', (e) => { e.stopPropagation(); unlockAudio(); playGallerySound(); });
@@ -950,7 +1009,7 @@
             memLock = true; const [c1, c2] = flipped;
             if (c1.a.id === c2.a.id) {
               setTimeout(() => {
-                c1.card.classList.add('matched'); c2.card.classList.add('matched'); playAnimalSynth(c1.a.synth);
+                c1.card.classList.add('matched'); c2.card.classList.add('matched'); playRealAnimalSound(c1.a);
                 awardStar(c1.a.id, c2.card); matched++; flipped = []; memLock = false;
                 if (matched === memPairs) { setTimeout(() => speakTR('Tebrikler!'), 300); setTimeout(setupMemory, 1800); }
               }, 360);
@@ -969,7 +1028,7 @@
 
     // ==================== SES QUİZİ ====================
     let quizT = null, quizLock = false;
-    function playQuizQ() { if (!quizT) return; playAnimalSynth(quizT.synth); setTimeout(() => speakTR('Bu ses kime ait?'), 420); }
+    function playQuizQ() { if (!quizT) return; playRealAnimalSound(quizT); }
     function nextQuiz() {
       quizLock = false; const opts = pick(ANIMALS.slice(0, 13), 3); quizT = opts[Math.floor(Math.random() * opts.length)];
       const row = $('quizChoices'); row.innerHTML = '';
@@ -1000,7 +1059,7 @@
         const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'food-btn'; btn.textContent = f;
         btn.addEventListener('click', () => {
           if (feedLock) return; unlockAudio();
-          if (f === feedT.food) { feedLock = true; $('feedPromptText').textContent = 'Ham ham! Teşekkürler!'; playAnimalSynth(feedT.synth); setTimeout(() => speakTR('Ham ham! Teşekkürler!'), 280); awardStar(feedT.id, $('feedImg')); setTimeout(nextFeed, 1550); }
+          if (f === feedT.food) { feedLock = true; $('feedPromptText').textContent = 'Ham ham! Teşekkürler!'; playRealAnimalSound(feedT); awardStar(feedT.id, $('feedImg')); setTimeout(nextFeed, 1850); }
           else { btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble'); playGentleNope(); speakTR(`Ben ${feedT.foodName} istiyorum!`); }
         });
         row.appendChild(btn);
@@ -1036,7 +1095,7 @@
         const ok = save.stickers.includes(a.id);
         const s = document.createElement('div'); s.className = `sticker-slot ${ok ? 'unlocked' : 'locked'}`;
         s.innerHTML = ok ? `<img src="animals/${a.id}.jpg" alt="${a.name}" class="${isCutout(a.id) ? 'cutout' : ''}" />` : '❓';
-        s.addEventListener('click', () => { unlockAudio(); if (ok) { playAnimalSynth(a.synth); speakTR(a.name); } else speakTR('Oyun oynayıp açalım!'); });
+        s.addEventListener('click', () => { unlockAudio(); if (ok) { playRealAnimalSound(a); } else speakTR('Oyun oynayıp açalım!'); });
         g.appendChild(s);
       });
     }
