@@ -1,0 +1,16 @@
+{
+  "name": "Minik Hayvanlar — Eğitici Çocuk Oyunu",
+  "short_name": "Minik Hayvanlar",
+  "description": "2–5 yaş çocuklar için reklamsız, Türkçe sesli, çiftlik, orman ve deniz hayvanlarını öğreten eğitici oyun.",
+  "lang": "tr",
+  "start_url": "./index.html",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#fff6e8",
+  "theme_color": "#ff7eb6",
+  "categories": ["games", "education", "kids"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
