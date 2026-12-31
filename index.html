@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#fff3e2" />
+  <meta name="theme-color" content="#ff7eb6" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="description" content="Minik Hayvanlar: 2–5 yaş çocuklar için reklamsız, Türkçe sesli, çiftlik, orman ve deniz hayvanlarını öğreten eğitici oyun." />
+  <meta name="description" content="Minik Hayvanlar v2.0: 20 hayvan, kaydırmalı galeri, balon patlatma, hafıza eşleştirme, ses quizi, besleme ve gölge oyunu." />
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
-  <title>Minik Hayvanlar — Eğitici Çocuk Oyunu</title>
+  <title>Minik Hayvanlar — 20 Hayvan &amp; Mini Oyunlar</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,26 +20,23 @@
     }
 
     :root {
-      --bg1: #fff6e8;
-      --bg2: #e3f6ff;
-      --ink: #3c2f4f;
-      --muted: #6f6282;
-      --pink: #ff7eb6;
-      --peach: #ffb36b;
-      --mint: #57d9a3;
-      --sky: #59c3ff;
-      --butter: #ffe066;
-      --lilac: #b392f0;
-      --card: #ffffff;
+      --ink: #352748;
+      --muted: #6d5e82;
+      --pink: #ff69a8;
+      --mint: #38c990;
+      --sky: #3faeff;
+      --peach: #ff9852;
+      --lilac: #9c6cf0;
+      --gold: #ffca3a;
     }
 
     html, body {
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: "Nunito", "Comic Sans MS", "Segoe UI", system-ui, -apple-system, sans-serif;
+      font-family: "Nunito", "Segoe UI", system-ui, -apple-system, sans-serif;
       color: var(--ink);
-      background: linear-gradient(160deg, var(--bg1) 0%, #ffedf7 48%, var(--bg2) 100%);
+      background: linear-gradient(160deg, #fff5e6 0%, #ffebf5 48%, #dff4ff 100%);
       touch-action: manipulation;
     }
 
@@ -50,85 +47,93 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      transition: background 0.55s ease;
     }
 
-    /* Yumuşak arka plan bulutları */
+    /* Yumuşak bulutlar & ışıltılar */
     .cloud {
       position: absolute;
       background: rgba(255, 255, 255, 0.72);
       border-radius: 999px;
       pointer-events: none;
       z-index: 0;
-      animation: floatCloud 22s linear infinite;
+      animation: floatCloud 28s linear infinite;
     }
-    .cloud.c1 { width: 130px; height: 42px; top: 8%; left: -140px; animation-duration: 28s; }
-    .cloud.c2 { width: 170px; height: 52px; top: 22%; left: -180px; animation-duration: 36s; animation-delay: -12s; }
-    .cloud.c3 { width: 110px; height: 38px; bottom: 16%; left: -120px; animation-duration: 32s; animation-delay: -20s; }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud::before { width: 46%; height: 140%; top: -58%; left: 16%; }
+    .cloud::after  { width: 34%; height: 110%; top: -38%; right: 16%; }
+    .cloud.c1 { width: 132px; height: 40px; top: 9%; left: -160px; animation-duration: 30s; }
+    .cloud.c2 { width: 168px; height: 48px; top: 24%; left: -200px; animation-duration: 42s; animation-delay: -16s; }
+    .cloud.c3 { width: 112px; height: 34px; bottom: 13%; left: -140px; animation-duration: 35s; animation-delay: -24s; }
     @keyframes floatCloud {
       from { transform: translateX(0); }
-      to { transform: translateX(calc(100vw + 260px)); }
+      to { transform: translateX(calc(100vw + 280px)); }
     }
 
-    /* Konfeti / parçacık katmanı */
+    /* Efekt katmanı */
     #fxLayer {
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 50;
+      z-index: 60;
       overflow: hidden;
     }
     .fx-pop {
       position: absolute;
-      font-size: 28px;
-      animation: popUp 0.95s ease-out forwards;
+      font-size: 30px;
+      animation: popUp 0.9s cubic-bezier(0.2, 0.8, 0.3, 1) forwards;
       will-change: transform, opacity;
     }
     @keyframes popUp {
-      0% { transform: translate(-50%, -50%) scale(0.4) rotate(0deg); opacity: 1; }
-      65% { opacity: 1; }
+      0%   { transform: translate(-50%, -50%) scale(0.35) rotate(0deg); opacity: 1; }
+      70%  { opacity: 1; }
       100% { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.25) rotate(var(--rot)); opacity: 0; }
     }
 
-    /* Üst bar (büyük çocuk dostu butonlar) */
+    /* Üst bar */
     .topbar {
       position: relative;
-      z-index: 10;
+      z-index: 15;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: max(12px, env(safe-area-inset-top)) 14px 8px;
-      gap: 10px;
+      padding: max(10px, env(safe-area-inset-top)) 14px 6px;
+      gap: 8px;
     }
-
     .round-btn {
-      width: 56px;
-      height: 56px;
-      border-radius: 20px;
+      width: 52px;
+      height: 52px;
+      border-radius: 19px;
       border: 4px solid #fff;
-      background: linear-gradient(145deg, #ffe680, #ffc857);
-      font-size: 26px;
+      background: linear-gradient(145deg, #ffe782, #ffc247);
+      font-size: 24px;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 6px 0 rgba(180, 120, 20, 0.25), 0 10px 20px rgba(60, 47, 79, 0.14);
+      box-shadow: 0 5px 0 rgba(160, 105, 10, 0.24), 0 10px 20px rgba(53, 39, 72, 0.14);
       transition: transform 0.12s ease;
     }
-    .round-btn:active { transform: translateY(3px) scale(0.95); }
-    .round-btn.home { background: linear-gradient(145deg, #8fe3ff, #54bfff); }
-    .round-btn.lock { background: linear-gradient(145deg, #e5dcff, #cbb6ff); width: 48px; height: 48px; font-size: 20px; }
+    .round-btn:active { transform: translateY(3px) scale(0.94); }
+    .round-btn.home { background: linear-gradient(145deg, #8de2ff, #4cb8ff); }
+    .round-btn.lock { width: 46px; height: 46px; font-size: 19px; background: linear-gradient(145deg, #e7dcff, #cbb4ff); }
 
     .star-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.92);
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.94);
       border: 4px solid #fff;
       border-radius: 999px;
-      padding: 8px 18px;
-      font-size: 24px;
+      padding: 6px 16px;
+      font-size: 22px;
       font-weight: 900;
       color: #d97706;
-      box-shadow: 0 8px 18px rgba(60, 47, 79, 0.12);
+      box-shadow: 0 8px 18px rgba(53, 39, 72, 0.12);
     }
 
     .screen {
@@ -139,25 +144,26 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 8px 16px max(18px, env(safe-area-inset-bottom));
-      overflow-y: auto;
+      padding: 6px 14px max(14px, env(safe-area-inset-bottom));
       width: 100%;
+      overflow-y: auto;
+      overflow-x: hidden;
     }
     .hidden { display: none !important; }
 
-    /* Karşılama ekranı */
+    /* ========== 1. KARŞILAMA ========== */
     .welcome-wrap {
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: 16px;
+      gap: 14px;
       max-width: 520px;
     }
     .mascot-row {
       display: flex;
       gap: 10px;
-      font-size: 56px;
+      font-size: clamp(46px, 11vw, 62px);
       animation: gentleBounce 2.2s ease-in-out infinite;
     }
     @keyframes gentleBounce {
@@ -165,27 +171,32 @@
       50% { transform: translateY(-10px); }
     }
     .logo-title {
-      font-size: clamp(36px, 8vw, 54px);
+      font-size: clamp(38px, 9vw, 58px);
       font-weight: 900;
-      line-height: 1.05;
-      color: #ff5fa2;
-      text-shadow: 0 4px 0 #fff, 0 8px 18px rgba(255, 95, 162, 0.28);
+      line-height: 1.02;
+      color: #ff549c;
+      text-shadow: 0 4px 0 #fff, 0 10px 22px rgba(255, 84, 156, 0.3);
     }
-    .logo-sub {
-      font-size: 16px;
+    .logo-badge {
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 14px;
       font-weight: 800;
       color: var(--muted);
+      box-shadow: 0 6px 16px rgba(53, 39, 72, 0.08);
     }
     .big-play {
       margin-top: 8px;
       border: 6px solid #fff;
       border-radius: 999px;
-      padding: 18px 46px;
+      padding: 18px 48px;
       font-size: 30px;
       font-weight: 900;
       color: #fff;
-      background: linear-gradient(145deg, #ff7eb6, #ff5498);
-      box-shadow: 0 9px 0 #d63b7a, 0 18px 34px rgba(255, 84, 152, 0.36);
+      background: linear-gradient(145deg, #ff7eb6, #ff4b95);
+      box-shadow: 0 9px 0 #d13073, 0 18px 34px rgba(255, 75, 149, 0.36);
       cursor: pointer;
       animation: pulsePlay 1.8s ease-in-out infinite;
     }
@@ -195,127 +206,363 @@
       50% { transform: scale(1.05); }
     }
 
-    /* Ana menü 4 büyük oyun kartı */
+    /* ========== 2. ANA MENÜ (6 Profesyonel Kart + Albüm) ========== */
     .menu-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(140px, 220px));
-      gap: 16px;
-      width: min(100%, 480px);
-      margin-top: 8px;
+      grid-template-columns: repeat(2, minmax(140px, 210px));
+      gap: 12px;
+      width: min(100%, 450px);
     }
     .mode-card {
-      border: 5px solid #fff;
-      border-radius: 30px;
-      padding: 20px 12px;
+      position: relative;
+      border: 4px solid #fff;
+      border-radius: 28px;
+      padding: 16px 10px;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
       cursor: pointer;
-      box-shadow: 0 8px 0 rgba(60, 47, 79, 0.14), 0 16px 26px rgba(60, 47, 79, 0.12);
+      min-height: 122px;
+      box-shadow: 0 7px 0 rgba(53, 39, 72, 0.14), 0 14px 24px rgba(53, 39, 72, 0.12);
       transition: transform 0.14s ease;
-      min-height: 156px;
     }
     .mode-card:active { transform: translateY(4px) scale(0.96); }
-    .mode-card .m-icon { font-size: 58px; line-height: 1; }
-    .mode-card .m-name { font-size: 19px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px rgba(0,0,0,0.18); text-align: center; }
-    .mode-card.explore { background: linear-gradient(155deg, #67e0a8, #2dbf83); }
-    .mode-card.quiz    { background: linear-gradient(155deg, #74ccff, #3b9eff); }
-    .mode-card.feed    { background: linear-gradient(155deg, #ffc470, #ff8f4b); }
-    .mode-card.shadow  { background: linear-gradient(155deg, #c99eff, #9766e8); }
+    .mode-card .m-icon { font-size: 48px; line-height: 1; }
+    .mode-card .m-name { font-size: 16.5px; font-weight: 900; color: #fff; text-shadow: 0 2px 5px rgba(0,0,0,0.18); text-align: center; }
+    .mode-card .m-tag {
+      position: absolute;
+      top: 8px; right: 10px;
+      font-size: 10px; font-weight: 900;
+      background: rgba(255,255,255,0.9); color: #352748;
+      padding: 2px 8px; border-radius: 999px;
+    }
+    .mode-card.gallery { background: linear-gradient(155deg, #69e2ac, #24bc7e); }
+    .mode-card.bubble  { background: linear-gradient(155deg, #6ad7ff, #389dff); }
+    .mode-card.match   { background: linear-gradient(155deg, #ff96c5, #f5539a); }
+    .mode-card.quiz    { background: linear-gradient(155deg, #ffc46e, #ff8842); }
+    .mode-card.feed    { background: linear-gradient(155deg, #ffe066, #f5a623); }
+    .mode-card.shadow  { background: linear-gradient(155deg, #c69bff, #8f5ee8); }
 
     .album-btn {
-      margin-top: 16px;
+      margin-top: 12px;
       border: 4px solid #fff;
       border-radius: 999px;
-      padding: 12px 28px;
-      background: linear-gradient(145deg, #ffe680, #ffb833);
+      padding: 11px 26px;
+      background: linear-gradient(145deg, #ffe782, #ffb42e);
       color: #5c3700;
-      font-size: 19px;
+      font-size: 17px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 0 rgba(180, 120, 20, 0.28);
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      box-shadow: 0 6px 0 rgba(170, 110, 10, 0.28);
+      display: flex; align-items: center; gap: 8px;
     }
     .album-btn:active { transform: translateY(3px) scale(0.96); }
 
-    /* Habitat sekmeleri */
-    .hab-row {
+    /* ========== 3. KAYDIRMALI 20 HAYVAN GALERİSİ (Carousel) ========== */
+    .carousel-wrap {
+      width: min(100%, 500px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .hab-badge {
+      background: rgba(255,255,255,0.92);
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 15px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 6px 14px rgba(53,39,72,0.1);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .stage-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      position: relative;
+    }
+    .nav-arrow {
+      flex-shrink: 0;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      border: 4px solid #fff;
+      background: rgba(255,255,255,0.92);
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--ink);
+      cursor: pointer;
+      box-shadow: 0 6px 14px rgba(53,39,72,0.14);
+      display: grid;
+      place-items: center;
+      z-index: 5;
+    }
+    .nav-arrow:active { transform: scale(0.9); }
+
+    .hero-card-area {
+      flex: 1;
+      max-width: 340px;
+      height: min(56vh, 390px);
+      min-height: 290px;
+      position: relative;
+      touch-action: pan-y;
+    }
+    .hero-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 40px;
+      border: 7px solid #fff;
+      background: rgba(255, 255, 255, 0.94);
+      box-shadow: 0 18px 36px rgba(53, 39, 72, 0.16), 0 8px 0 rgba(53, 39, 72, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px 24px;
+      cursor: grab;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+      overflow: hidden;
+    }
+    .hero-card.dragging {
+      cursor: grabbing;
+      transition: none;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 30%, var(--card-tint, rgba(255, 200, 225, 0.45)), transparent 68%);
+      pointer-events: none;
+    }
+
+    /* Köşedeki büyük hayvan sesi butonu! */
+    .corner-sound-btn {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 68px;
+      height: 68px;
+      border-radius: 24px;
+      border: 5px solid #fff;
+      background: linear-gradient(145deg, #ffe066, #ff9f1c);
+      font-size: 32px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      z-index: 6;
+      box-shadow: 0 6px 0 rgba(190, 100, 10, 0.28), 0 10px 22px rgba(255, 159, 28, 0.36);
+      animation: soundPulse 2.4s ease-in-out infinite;
+    }
+    .corner-sound-btn:active { transform: scale(0.9); }
+    @keyframes soundPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.07); }
+    }
+
+    .counter-chip {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      background: rgba(53, 39, 72, 0.08);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--muted);
+      z-index: 4;
+    }
+
+    .hero-emoji {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(110px, 28vw, 156px);
+      line-height: 1.05;
+      filter: drop-shadow(0 12px 14px rgba(53, 39, 72, 0.14));
+      cursor: pointer;
+    }
+    .hero-emoji.jump { animation: animalJump 0.58s ease; }
+    @keyframes animalJump {
+      0%   { transform: scale(1) rotate(0deg); }
+      35%  { transform: scale(1.2) translateY(-16px) rotate(-7deg); }
+      70%  { transform: scale(1.1) translateY(-4px) rotate(7deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .hero-name {
+      position: relative;
+      z-index: 2;
+      font-size: clamp(30px, 8vw, 40px);
+      font-weight: 900;
+      margin-top: 6px;
+      color: var(--ink);
+    }
+    .hero-sound-word {
+      position: relative;
+      z-index: 2;
+      margin-top: 6px;
+      background: #fff;
+      border: 3px solid #ffd166;
+      border-radius: 999px;
+      padding: 5px 18px;
+      font-size: 18px;
+      font-weight: 900;
+      color: #b45309;
+    }
+
+    .swipe-hint-pill {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--muted);
+      background: rgba(255,255,255,0.78);
+      padding: 5px 14px;
+      border-radius: 999px;
+    }
+
+    .dot-strip {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: center;
+      max-width: 340px;
+    }
+    .g-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 999px;
+      background: rgba(53, 39, 72, 0.16);
+      border: none;
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .g-dot.active {
+      width: 24px;
+      background: #ff5fa2;
+    }
+
+    /* ========== 4. BALON PATLATMA ========== */
+    #bubbleScreen {
+      padding: 0;
+      justify-content: flex-start;
+      position: relative;
+    }
+    #bubbleArena {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      overflow: hidden;
+    }
+    .bubble-hud {
+      position: relative;
+      z-index: 8;
+      margin-top: 6px;
+      background: rgba(255,255,255,0.88);
+      border: 3px solid #fff;
+      border-radius: 999px;
+      padding: 6px 18px;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--ink);
+      box-shadow: 0 6px 14px rgba(53,39,72,0.1);
+    }
+    .bubble {
+      position: absolute;
+      border-radius: 50%;
+      border: 4px solid rgba(255, 255, 255, 0.92);
+      background:
+        radial-gradient(circle at 30% 25%, rgba(255,255,255,0.92) 0%, rgba(255,255,255,0.35) 30%, var(--bcol, rgba(110, 210, 255, 0.45)) 100%);
+      box-shadow: inset -6px -8px 18px rgba(255,255,255,0.45), 0 10px 22px rgba(53,39,72,0.16);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      will-change: transform;
+      transition: transform 0.1s ease;
+    }
+    .bubble span { font-size: 52%; line-height: 1; pointer-events: none; }
+    .bubble.pop { animation: bubblePop 0.22s ease-out forwards; }
+    @keyframes bubblePop {
+      0% { transform: scale(1); opacity: 1; }
+      55% { transform: scale(1.36); opacity: 0.9; }
+      100% { transform: scale(0.1); opacity: 0; }
+    }
+
+    /* ========== 5. HAFIZA EŞLEŞTİRME ========== */
+    .match-head {
       display: flex;
       gap: 10px;
+      align-items: center;
       margin-bottom: 12px;
       flex-wrap: wrap;
       justify-content: center;
     }
-    .hab-btn {
-      border: 4px solid #fff;
+    .lvl-btn {
+      border: 3px solid #fff;
       border-radius: 999px;
-      padding: 10px 18px;
-      font-size: 17px;
+      padding: 6px 14px;
+      font-size: 14px;
       font-weight: 900;
-      color: var(--ink);
       background: rgba(255,255,255,0.85);
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(60,47,79,0.1);
-    }
-    .hab-btn.active {
-      background: linear-gradient(145deg, #ff8cc2, #ff5fa2);
-      color: #fff;
-      transform: scale(1.06);
-    }
-
-    /* Hayvan kartları (Keşfet) */
-    .animal-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(96px, 145px));
-      gap: 14px;
-      width: min(100%, 480px);
-      justify-content: center;
-    }
-    .animal-tile {
-      background: #fff;
-      border: 5px solid #fff;
-      border-radius: 28px;
-      padding: 14px 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      box-shadow: 0 8px 0 rgba(60, 47, 79, 0.1), 0 12px 20px rgba(60, 47, 79, 0.12);
-      transition: transform 0.15s ease;
-    }
-    .animal-tile .a-emoji { font-size: clamp(48px, 12vw, 68px); line-height: 1.05; }
-    .animal-tile .a-name { font-size: 16px; font-weight: 900; color: var(--ink); }
-    .animal-tile.jump { animation: animalJump 0.55s ease; }
-    @keyframes animalJump {
-      0% { transform: scale(1) rotate(0deg); }
-      35% { transform: scale(1.22) translateY(-14px) rotate(-6deg); }
-      70% { transform: scale(1.12) translateY(-4px) rotate(6deg); }
-      100% { transform: scale(1) rotate(0deg); }
-    }
-
-    .speech-bubble {
-      margin-top: 14px;
-      background: #fff;
-      border: 4px solid #ffd166;
-      border-radius: 24px;
-      padding: 10px 22px;
-      font-size: 22px;
-      font-weight: 900;
       color: var(--ink);
-      min-height: 52px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 8px 18px rgba(60,47,79,0.1);
-      text-align: center;
+      cursor: pointer;
     }
+    .lvl-btn.active { background: #ff5fa2; color: #fff; }
+    .memory-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(88px, 118px));
+      gap: 12px;
+      perspective: 900px;
+      justify-content: center;
+      width: min(100%, 420px);
+    }
+    .memory-grid.cols-4 {
+      grid-template-columns: repeat(4, minmax(72px, 100px));
+    }
+    .mem-card {
+      aspect-ratio: 0.92;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    .mem-card.flipped, .mem-card.matched { transform: rotateY(180deg); }
+    .mem-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 22px;
+      border: 5px solid #fff;
+      backface-visibility: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 7px 14px rgba(53,39,72,0.14);
+    }
+    .mem-front {
+      background: linear-gradient(145deg, #a78bfa, #ff7eb6);
+      color: #fff;
+      font-size: 36px;
+      font-weight: 900;
+    }
+    .mem-back {
+      background: #fff;
+      transform: rotateY(180deg);
+      font-size: 46px;
+      flex-direction: column;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .mem-card.matched .mem-back {
+      background: linear-gradient(145deg, #ecfdf5, #fef9c3);
+      border-color: #4ade80;
+    }
+    .mem-name { font-size: 11px; font-weight: 900; color: var(--muted); margin-top: 2px; }
 
-    /* Quiz / Ses Oyunu & Gölge Oyunu */
+    /* ========== 6. QUIZ / BESLE / GÖLGE ========== */
     .prompt-card {
       background: #fff;
       border: 6px solid #fff;
@@ -325,219 +572,98 @@
       flex-direction: column;
       align-items: center;
       gap: 10px;
-      box-shadow: 0 12px 28px rgba(60,47,79,0.14);
-      margin-bottom: 18px;
-      min-width: min(90%, 340px);
+      box-shadow: 0 12px 28px rgba(53,39,72,0.14);
+      margin-bottom: 16px;
+      min-width: min(90%, 330px);
     }
-    .prompt-title { font-size: 22px; font-weight: 900; color: var(--ink); text-align: center; }
-
+    .prompt-title { font-size: 22px; font-weight: 900; text-align: center; }
     .speak-big {
-      width: 98px;
-      height: 98px;
-      border-radius: 50%;
-      border: 6px solid #fff;
+      width: 96px; height: 96px; border-radius: 50%; border: 6px solid #fff;
       background: linear-gradient(145deg, #6dd5ff, #36a3ff);
-      font-size: 46px;
-      cursor: pointer;
+      font-size: 44px; cursor: pointer;
       box-shadow: 0 8px 0 rgba(30, 110, 200, 0.28), 0 12px 24px rgba(54,163,255,0.34);
       animation: pulsePlay 2.2s ease-in-out infinite;
     }
-    .speak-big:active { transform: translateY(4px) scale(0.95); }
+    .shadow-emoji { font-size: 98px; line-height: 1.05; filter: brightness(0) opacity(0.84); transition: filter 0.35s ease, transform 0.35s ease; }
+    .shadow-emoji.revealed { filter: none; transform: scale(1.18); }
 
-    .shadow-emoji {
-      font-size: 98px;
-      line-height: 1.05;
-      filter: brightness(0) opacity(0.84);
-      transition: filter 0.35s ease, transform 0.35s ease;
-    }
-    .shadow-emoji.revealed {
-      filter: none;
-      transform: scale(1.18);
-    }
-
-    .choices-row {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      flex-wrap: wrap;
-      width: min(100%, 500px);
-    }
+    .choices-row { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; width: min(100%, 490px); }
     .choice-card {
-      background: #fff;
-      border: 5px solid #fff;
-      border-radius: 30px;
-      padding: 16px 14px;
-      min-width: 112px;
-      flex: 1;
-      max-width: 155px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      cursor: pointer;
-      box-shadow: 0 8px 0 rgba(60, 47, 79, 0.12), 0 12px 22px rgba(60,47,79,0.12);
+      background: #fff; border: 5px solid #fff; border-radius: 28px;
+      padding: 14px 10px; min-width: 104px; flex: 1; max-width: 152px;
+      display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer;
+      box-shadow: 0 8px 0 rgba(53,39,72,0.12), 0 12px 20px rgba(53,39,72,0.12);
     }
-    .choice-card .c-emoji { font-size: clamp(54px, 13vw, 72px); line-height: 1.05; }
-    .choice-card .c-name { font-size: 16px; font-weight: 900; }
+    .choice-card .c-emoji { font-size: clamp(50px, 12vw, 70px); line-height: 1.05; }
+    .choice-card .c-name { font-size: 15px; font-weight: 900; }
     .choice-card.wobble { animation: softWobble 0.45s ease; }
-    .choice-card.correct {
-      border-color: #4ade80;
-      background: #ecfdf5;
-      transform: scale(1.1);
-    }
-    @keyframes softWobble {
-      0%, 100% { transform: rotate(0deg); }
-      25% { transform: rotate(-7deg); }
-      75% { transform: rotate(7deg); }
-    }
+    .choice-card.correct { border-color: #4ade80; background: #ecfdf5; transform: scale(1.08); }
+    @keyframes softWobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
 
-    /* Besleme Oyunu */
     .feed-stage {
-      background: #fff;
-      border: 6px solid #fff;
-      border-radius: 36px;
-      padding: 20px 26px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 14px 30px rgba(60,47,79,0.14);
-      margin-bottom: 18px;
-      position: relative;
-      min-width: min(88%, 320px);
+      background: #fff; border: 6px solid #fff; border-radius: 36px; padding: 18px 26px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      box-shadow: 0 14px 30px rgba(53,39,72,0.14); margin-bottom: 16px; min-width: min(88%, 320px);
     }
-    .feed-want {
-      background: #fff4cc;
-      border: 3px dashed #ffb703;
-      border-radius: 999px;
-      padding: 6px 16px;
-      font-size: 18px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .feed-animal {
-      font-size: 106px;
-      line-height: 1.05;
-      cursor: pointer;
-    }
+    .feed-want { background: #fff4cc; border: 3px dashed #ffb703; border-radius: 999px; padding: 6px 16px; font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+    .feed-animal { font-size: 106px; line-height: 1.05; cursor: pointer; }
     .feed-animal.happy { animation: animalJump 0.65s ease; }
-
-    .food-row {
-      display: flex;
-      gap: 14px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
+    .food-row { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
     .food-btn {
-      width: 104px;
-      height: 104px;
-      border-radius: 28px;
-      border: 5px solid #fff;
-      background: linear-gradient(155deg, #fffdf4, #ffefc2);
-      font-size: 56px;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow: 0 8px 0 rgba(180, 130, 30, 0.2), 0 12px 20px rgba(60,47,79,0.12);
+      width: 100px; height: 100px; border-radius: 28px; border: 5px solid #fff;
+      background: linear-gradient(155deg, #fffdf4, #ffefc2); font-size: 54px; display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 8px 0 rgba(180, 130, 30, 0.2), 0 12px 20px rgba(53,39,72,0.12);
     }
-    .food-btn:active { transform: translateY(4px) scale(0.95); }
     .food-btn.wobble { animation: softWobble 0.45s ease; }
 
-    /* Çıkartma Albümü */
+    /* ========== 7. ÇIKARTMA ALBÜMÜ (20 hayvan) ========== */
     .album-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(66px, 92px));
-      gap: 12px;
+      grid-template-columns: repeat(5, minmax(54px, 76px));
+      gap: 9px;
       justify-content: center;
-      width: min(100%, 420px);
+      width: min(100%, 440px);
     }
     .sticker-slot {
-      background: rgba(255,255,255,0.8);
-      border: 4px dashed rgba(60,47,79,0.18);
-      border-radius: 22px;
+      background: rgba(255,255,255,0.78);
+      border: 3px dashed rgba(53,39,72,0.18);
+      border-radius: 18px;
       aspect-ratio: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      font-size: 42px;
+      display: grid;
+      place-items: center;
+      font-size: 34px;
       cursor: pointer;
     }
     .sticker-slot.unlocked {
       background: linear-gradient(145deg, #fff9d6, #ffe8f4);
-      border: 4px solid #ffd166;
-      box-shadow: 0 6px 14px rgba(255, 190, 50, 0.22);
+      border: 3px solid #ffd166;
+      box-shadow: 0 5px 12px rgba(255, 190, 50, 0.24);
     }
-    .sticker-slot.locked {
-      filter: grayscale(1) brightness(0.92);
-      opacity: 0.45;
-    }
+    .sticker-slot.locked { filter: grayscale(1); opacity: 0.44; }
 
-    /* Ebeveyn Kilidi (Play Store Families Policy Uyumlu) */
+    /* Ebeveyn Kilidi */
     .modal-bg {
-      position: absolute;
-      inset: 0;
-      background: rgba(60, 47, 79, 0.48);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-      padding: 18px;
+      position: absolute; inset: 0; background: rgba(53,39,72,0.48); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; z-index: 70; padding: 18px;
     }
     .modal-card {
-      background: #fff;
-      border: 5px solid #e9ddff;
-      border-radius: 28px;
-      padding: 22px;
-      width: min(100%, 350px);
-      text-align: center;
-      box-shadow: 0 18px 40px rgba(60,47,79,0.24);
+      background: #fff; border: 5px solid #e9ddff; border-radius: 28px; padding: 22px;
+      width: min(100%, 350px); text-align: center; box-shadow: 0 18px 40px rgba(53,39,72,0.24);
     }
     .modal-card h2 { font-size: 22px; margin-bottom: 6px; }
     .modal-card p { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
     .math-q { font-size: 28px; font-weight: 900; color: #7c3aed; margin: 10px 0; }
     .num-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
-    .num-btn {
-      padding: 12px;
-      border-radius: 16px;
-      border: 2px solid #e2e8f0;
-      background: #f8fafc;
-      font-size: 20px;
-      font-weight: 900;
-      cursor: pointer;
-      color: var(--ink);
-    }
-    .parent-opt {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f8fafc;
-      border-radius: 14px;
-      padding: 10px 12px;
-      margin: 8px 0;
-      font-size: 14px;
-      font-weight: 800;
-    }
-    .p-btn {
-      border: none;
-      border-radius: 12px;
-      padding: 8px 14px;
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      background: #e9d5ff;
-      color: #4c1d95;
-    }
+    .num-btn { padding: 12px; border-radius: 16px; border: 2px solid #e2e8f0; background: #f8fafc; font-size: 20px; font-weight: 900; cursor: pointer; color: var(--ink); }
+    .parent-opt { display: flex; align-items: center; justify-content: space-between; background: #f8fafc; border-radius: 14px; padding: 10px 12px; margin: 8px 0; font-size: 14px; font-weight: 800; }
+    .p-btn { border: none; border-radius: 12px; padding: 8px 14px; font-size: 13px; font-weight: 800; cursor: pointer; background: #e9d5ff; color: #4c1d95; }
     .p-btn.danger { background: #fee2e2; color: #991b1b; }
-    .p-btn.close { width: 100%; margin-top: 10px; padding: 12px; background: #59c3ff; color: #fff; font-size: 15px; }
+    .p-btn.close { width: 100%; margin-top: 10px; padding: 12px; background: #3faeff; color: #fff; font-size: 15px; }
 
     @media (max-width: 390px) {
-      .animal-grid { grid-template-columns: repeat(2, minmax(110px, 160px)); }
-      .menu-grid { gap: 12px; }
-      .mode-card { min-height: 138px; padding: 14px 8px; }
+      .album-grid { grid-template-columns: repeat(4, minmax(60px, 80px)); }
+      .nav-arrow { width: 42px; height: 42px; font-size: 18px; }
+      .corner-sound-btn { width: 60px; height: 60px; font-size: 28px; }
     }
   </style>
 </head>
@@ -552,28 +678,39 @@
     <div id="topbar" class="topbar hidden">
       <button id="homeBtn" class="round-btn home" type="button" aria-label="Ana menü">🏠</button>
       <div class="star-pill"><span>⭐</span><span id="starCount">0</span></div>
-      <div style="display:flex;gap:8px;align-items:center;">
+      <div style="display:flex;gap:7px;align-items:center;">
         <button id="soundBtn" class="round-btn" type="button" aria-label="Ses">🔊</button>
         <button id="parentBtn" class="round-btn lock" type="button" aria-label="Ebeveyn ayarları">🔒</button>
       </div>
     </div>
 
-    <!-- 1. Karşılama Ekranı -->
+    <!-- 1. Karşılama -->
     <section id="welcomeScreen" class="screen">
       <div class="welcome-wrap">
-        <div class="mascot-row">🐱 🐰 🐼 🦆</div>
+        <div class="mascot-row">🐱 🐰 🦁 🐬</div>
         <h1 class="logo-title">Minik<br />Hayvanlar</h1>
-        <p class="logo-sub">Türkçe sesli • Reklamsız • 2–5 yaş için</p>
+        <div class="logo-badge">20 Hayvan • Balon Patlatma • Eşleştirme • Türkçe Sesli</div>
         <button id="enterBtn" class="big-play" type="button">OYNA ▶</button>
       </div>
     </section>
 
-    <!-- 2. Ana Menü -->
+    <!-- 2. Ana Menü (6 Oyun) -->
     <section id="menuScreen" class="screen hidden">
       <div class="menu-grid">
-        <button class="mode-card explore" data-go="explore" type="button">
+        <button class="mode-card gallery" data-go="gallery" type="button">
+          <span class="m-tag">20</span>
           <span class="m-icon">🐾</span>
-          <span class="m-name">Hayvan Sesleri</span>
+          <span class="m-name">Hayvan Kartları</span>
+        </button>
+        <button class="mode-card bubble" data-go="bubble" type="button">
+          <span class="m-tag">YENİ</span>
+          <span class="m-icon">🫧</span>
+          <span class="m-name">Balon Patlat</span>
+        </button>
+        <button class="mode-card match" data-go="match" type="button">
+          <span class="m-tag">YENİ</span>
+          <span class="m-icon">🃏</span>
+          <span class="m-name">Eşleştirme</span>
         </button>
         <button class="mode-card quiz" data-go="quiz" type="button">
           <span class="m-icon">🎧</span>
@@ -589,22 +726,49 @@
         </button>
       </div>
       <button id="albumOpenBtn" class="album-btn" type="button">
-        <span>🌈</span><span>Çıkartmalarım</span><span id="albumCountBadge">(0/12)</span>
+        <span>🌈</span><span>Çıkartmalarım</span><span id="albumCountBadge">(0/20)</span>
       </button>
     </section>
 
-    <!-- 3. Hayvan Sesleri (Keşfet) -->
-    <section id="exploreScreen" class="screen hidden">
-      <div class="hab-row">
-        <button class="hab-btn active" data-hab="farm" type="button">🏡 Çiftlik</button>
-        <button class="hab-btn" data-hab="forest" type="button">🌳 Orman</button>
-        <button class="hab-btn" data-hab="sea" type="button">🌊 Deniz</button>
+    <!-- 3. Kaydırmalı 20 Hayvan Galerisi -->
+    <section id="galleryScreen" class="screen hidden">
+      <div class="carousel-wrap">
+        <div id="galHabBadge" class="hab-badge">🏡 Çiftlik</div>
+        <div class="stage-row">
+          <button id="prevAnimalBtn" class="nav-arrow" type="button" aria-label="Önceki hayvan">◀</button>
+          <div class="hero-card-area" id="heroCardArea">
+            <div class="hero-card" id="heroCard">
+              <div id="galCounter" class="counter-chip">1 / 20</div>
+              <!-- Köşedeki Büyük Hayvan Sesi Butonu -->
+              <button id="galSoundBtn" class="corner-sound-btn" type="button" aria-label="Hayvan sesini çal">🔊</button>
+              <div id="galEmoji" class="hero-emoji">🐱</div>
+              <div id="galName" class="hero-name">Kedi</div>
+              <div id="galSoundWord" class="hero-sound-word">Miyav miyav!</div>
+            </div>
+          </div>
+          <button id="nextAnimalBtn" class="nav-arrow" type="button" aria-label="Sonraki hayvan">▶</button>
+        </div>
+        <div class="swipe-hint-pill">👈 Yana kaydır • Köşedeki 🔊 tuşuna bas</div>
+        <div id="dotStrip" class="dot-strip"></div>
       </div>
-      <div id="animalGrid" class="animal-grid"></div>
-      <div id="speechBubble" class="speech-bubble">Bir hayvana dokun!</div>
     </section>
 
-    <!-- 4. Bu Hangi Hayvan? (Ses Quiz) -->
+    <!-- 4. Balon Patlatma -->
+    <section id="bubbleScreen" class="screen hidden">
+      <div id="bubbleHud" class="bubble-hud">🫧 Balonlara dokun! • <span id="bubblePopped">0</span></div>
+      <div id="bubbleArena"></div>
+    </section>
+
+    <!-- 5. Hafıza Eşleştirme -->
+    <section id="matchScreen" class="screen hidden">
+      <div class="match-head">
+        <button class="lvl-btn active" data-pairs="3" type="button">Kolay (6 Kart)</button>
+        <button class="lvl-btn" data-pairs="4" type="button">Orta (8 Kart)</button>
+      </div>
+      <div id="memoryGrid" class="memory-grid"></div>
+    </section>
+
+    <!-- 6. Ses Quizi -->
     <section id="quizScreen" class="screen hidden">
       <div class="prompt-card">
         <div class="prompt-title">Bu ses kime ait?</div>
@@ -613,7 +777,7 @@
       <div id="quizChoices" class="choices-row"></div>
     </section>
 
-    <!-- 5. Besle Beni! -->
+    <!-- 7. Besle Beni! -->
     <section id="feedScreen" class="screen hidden">
       <div class="feed-stage">
         <div class="feed-want">
@@ -626,7 +790,7 @@
       <div id="foodRow" class="food-row"></div>
     </section>
 
-    <!-- 6. Gölgeyi Bul -->
+    <!-- 8. Gölgeyi Bul -->
     <section id="shadowScreen" class="screen hidden">
       <div class="prompt-card">
         <div class="prompt-title">Bu gölge kimin?</div>
@@ -635,13 +799,13 @@
       <div id="shadowChoices" class="choices-row"></div>
     </section>
 
-    <!-- 7. Çıkartma Albümü -->
+    <!-- 9. 20'li Çıkartma Albümü -->
     <section id="albumScreen" class="screen hidden">
-      <h2 style="font-size:28px;font-weight:900;color:#ff5fa2;margin-bottom:14px;">Çıkartma Albümüm 🌈</h2>
+      <h2 style="font-size:26px;font-weight:900;color:#ff549c;margin-bottom:12px;">Çıkartma Albümüm 🌈</h2>
       <div id="albumGrid" class="album-grid"></div>
     </section>
 
-    <!-- Ebeveyn Kilidi (Rastgele Toplama Sorusu) -->
+    <!-- Ebeveyn Kilidi -->
     <div id="parentGateModal" class="modal-bg hidden">
       <div class="modal-card">
         <h2>Ebeveyn Kilidi 🔒</h2>
@@ -656,19 +820,10 @@
     <div id="parentSettingsModal" class="modal-bg hidden">
       <div class="modal-card">
         <h2>Ebeveyn Ayarları</h2>
-        <p>Bu uygulama reklamsızdır ve hiçbir kişisel veri toplamaz.</p>
-        <div class="parent-opt">
-          <span>Türkçe Seslendirme</span>
-          <button id="toggleVoiceBtn" class="p-btn" type="button">AÇIK</button>
-        </div>
-        <div class="parent-opt">
-          <span>Oyun Efekt Sesleri</span>
-          <button id="toggleSfxBtn" class="p-btn" type="button">AÇIK</button>
-        </div>
-        <div class="parent-opt">
-          <span>Yıldız &amp; Çıkartmaları Sıfırla</span>
-          <button id="resetProgressBtn" class="p-btn danger" type="button">Sıfırla</button>
-        </div>
+        <p>Reklamsızdır, hiçbir kişisel veri toplamaz.</p>
+        <div class="parent-opt"><span>Türkçe Seslendirme</span><button id="toggleVoiceBtn" class="p-btn" type="button">AÇIK</button></div>
+        <div class="parent-opt"><span>Oyun Efekt Sesleri</span><button id="toggleSfxBtn" class="p-btn" type="button">AÇIK</button></div>
+        <div class="parent-opt"><span>İlerlemeyi Sıfırla</span><button id="resetProgressBtn" class="p-btn danger" type="button">Sıfırla</button></div>
         <button id="closeSettingsBtn" class="p-btn close" type="button">Kapat</button>
       </div>
     </div>
@@ -678,49 +833,54 @@
   (() => {
     'use strict';
 
-    // ==================== HAYVAN VERİTABANI ====================
+    // ==================== 20 HAYVAN VERİTABANI ====================
+    const HAB_META = {
+      farm:   { label: '🏡 Çiftlik', bg: 'linear-gradient(160deg, #fff6db 0%, #e6f9e4 100%)', tint: 'rgba(130, 230, 145, 0.45)' },
+      forest: { label: '🌳 Orman',   bg: 'linear-gradient(160deg, #e7fff0 0%, #d4f3ea 100%)', tint: 'rgba(90, 215, 165, 0.45)' },
+      sea:    { label: '🌊 Deniz',   bg: 'linear-gradient(160deg, #e0f5ff 0%, #cbe9ff 100%)', tint: 'rgba(95, 195, 255, 0.45)' },
+      sky:    { label: '🌤️ Gökyüzü', bg: 'linear-gradient(160deg, #fff0f8 0%, #e8e9ff 100%)', tint: 'rgba(205, 165, 255, 0.45)' },
+    };
+
     const ANIMALS = [
-      // Çiftlik
-      { id: 'cat',    hab: 'farm',   emoji: '🐱', name: 'Kedi',    soundWord: 'Miyav miyav!',  food: '🐟', foodName: 'balık',  synth: 'meow' },
-      { id: 'dog',    hab: 'farm',   emoji: '🐶', name: 'Köpek',   soundWord: 'Hav hav!',      food: '🦴', foodName: 'kemik',  synth: 'bark' },
-      { id: 'cow',    hab: 'farm',   emoji: '🐮', name: 'İnek',    soundWord: 'Mööö!',         food: '🌿', foodName: 'ot',     synth: 'moo' },
-      { id: 'sheep',  hab: 'farm',   emoji: '🐑', name: 'Koyun',   soundWord: 'Meee!',         food: '🍀', foodName: 'yonca',  synth: 'baa' },
-      { id: 'duck',   hab: 'farm',   emoji: '🦆', name: 'Ördek',   soundWord: 'Vak vak!',      food: '🍞', foodName: 'ekmek',  synth: 'quack' },
-      { id: 'rabbit', hab: 'farm',   emoji: '🐰', name: 'Tavşan',  soundWord: 'Kırt kırt!',    food: '🥕', foodName: 'havuç',  synth: 'squeak' },
-      // Orman
-      { id: 'lion',   hab: 'forest', emoji: '🦁', name: 'Aslan',   soundWord: 'Roooaar!',      food: '🍖', foodName: 'et',     synth: 'roar' },
-      { id: 'bear',   hab: 'forest', emoji: '🐻', name: 'Ayı',     soundWord: 'Hırrr!',        food: '🍯', foodName: 'bal',    synth: 'growl' },
-      { id: 'monkey', hab: 'forest', emoji: '🐵', name: 'Maymun',  soundWord: 'Uh uh ah ah!',  food: '🍌', foodName: 'muz',    synth: 'chimp' },
-      { id: 'frog',   hab: 'forest', emoji: '🐸', name: 'Kurbağa', soundWord: 'Vrak vrak!',    food: '🪰', foodName: 'böcek',  synth: 'ribbit' },
-      { id: 'owl',    hab: 'forest', emoji: '🦉', name: 'Baykuş',  soundWord: 'Hu huuu!',      food: '🐭', foodName: 'yem',    synth: 'hoot' },
-      { id: 'eleph',  hab: 'forest', emoji: '🐘', name: 'Fil',     soundWord: 'Tüüüt!',        food: '🥜', foodName: 'fıstık', synth: 'trumpet' },
-      // Deniz
-      { id: 'fish',   hab: 'sea',    emoji: '🐠', name: 'Balık',   soundWord: 'Gluk gluk!',    food: '🫧', foodName: 'yem',    synth: 'bubble' },
-      { id: 'dolph',  hab: 'sea',    emoji: '🐬', name: 'Yunus',   soundWord: 'Vik vik!',      food: '🐟', foodName: 'balık',  synth: 'chirp' },
-      { id: 'whale',  hab: 'sea',    emoji: '🐳', name: 'Balina',  soundWord: 'Vuuuuv!',       food: '🦐', foodName: 'karides',synth: 'whale' },
-      { id: 'turtle', hab: 'sea',    emoji: '🐢', name: 'Kaplumbağa', soundWord: 'Yavaş yavaş!', food: '🥬', foodName: 'marul', synth: 'soft' },
-      { id: 'octo',   hab: 'sea',    emoji: '🐙', name: 'Ahtapot', soundWord: 'Şlup şlup!',    food: '🦀', foodName: 'yengeç', synth: 'bubble' },
-      { id: 'crab',   hab: 'sea',    emoji: '🦀', name: 'Yengeç',  soundWord: 'Tık tık!',      food: '🐚', foodName: 'midye',  synth: 'click' },
+      // Çiftlik (6)
+      { id: 'cat',    hab: 'farm',   emoji: '🐱', name: 'Kedi',       soundWord: 'Miyav miyav!',  food: '🐟', foodName: 'balık',  synth: 'meow' },
+      { id: 'dog',    hab: 'farm',   emoji: '🐶', name: 'Köpek',      soundWord: 'Hav hav!',      food: '🦴', foodName: 'kemik',  synth: 'bark' },
+      { id: 'cow',    hab: 'farm',   emoji: '🐮', name: 'İnek',       soundWord: 'Mööö!',         food: '🌿', foodName: 'ot',     synth: 'moo' },
+      { id: 'sheep',  hab: 'farm',   emoji: '🐑', name: 'Koyun',      soundWord: 'Meee!',         food: '🍀', foodName: 'yonca',  synth: 'baa' },
+      { id: 'duck',   hab: 'farm',   emoji: '🦆', name: 'Ördek',      soundWord: 'Vak vak!',      food: '🍞', foodName: 'ekmek',  synth: 'quack' },
+      { id: 'rabbit', hab: 'farm',   emoji: '🐰', name: 'Tavşan',     soundWord: 'Kırt kırt!',    food: '🥕', foodName: 'havuç',  synth: 'squeak' },
+      // Çiftlik devam / Orman (7)
+      { id: 'horse',  hab: 'farm',   emoji: '🐴', name: 'At',         soundWord: 'İhahaaa!',      food: '🍎', foodName: 'elma',   synth: 'neigh' },
+      { id: 'chick',  hab: 'farm',   emoji: '🐔', name: 'Tavuk',      soundWord: 'Gıt gıt gıdak!',food: '🌽', foodName: 'mısır',  synth: 'cluck' },
+      { id: 'lion',   hab: 'forest', emoji: '🦁', name: 'Aslan',      soundWord: 'Roooaar!',      food: '🍖', foodName: 'et',     synth: 'roar' },
+      { id: 'bear',   hab: 'forest', emoji: '🐻', name: 'Ayı',        soundWord: 'Hırrr!',        food: '🍯', foodName: 'bal',    synth: 'growl' },
+      { id: 'monkey', hab: 'forest', emoji: '🐵', name: 'Maymun',     soundWord: 'Uh uh ah ah!',  food: '🍌', foodName: 'muz',    synth: 'chimp' },
+      { id: 'eleph',  hab: 'forest', emoji: '🐘', name: 'Fil',        soundWord: 'Tüüüt!',        food: '🥜', foodName: 'fıstık', synth: 'trumpet' },
+      { id: 'frog',   hab: 'forest', emoji: '🐸', name: 'Kurbağa',    soundWord: 'Vrak vrak!',    food: '🪰', foodName: 'böcek',  synth: 'ribbit' },
+      // Deniz (4)
+      { id: 'fish',   hab: 'sea',    emoji: '🐠', name: 'Balık',      soundWord: 'Gluk gluk!',    food: '🫧', foodName: 'yem',    synth: 'bubble' },
+      { id: 'dolph',  hab: 'sea',    emoji: '🐬', name: 'Yunus',      soundWord: 'Vik vik!',      food: '🐟', foodName: 'balık',  synth: 'chirp' },
+      { id: 'whale',  hab: 'sea',    emoji: '🐳', name: 'Balina',     soundWord: 'Vuuuuv!',       food: '🦐', foodName: 'karides',synth: 'whale' },
+      { id: 'turtle', hab: 'sea',    emoji: '🐢', name: 'Kaplumbağa', soundWord: 'Yavaş yavaş!',  food: '🥬', foodName: 'marul',  synth: 'soft' },
+      // Gökyüzü & Doğa (3)
+      { id: 'owl',    hab: 'sky',    emoji: '🦉', name: 'Baykuş',     soundWord: 'Hu huuu!',      food: '🌾', foodName: 'tohum',  synth: 'hoot' },
+      { id: 'butter', hab: 'sky',    emoji: '🦋', name: 'Kelebek',    soundWord: 'Pır pır!',      food: '🌸', foodName: 'çiçek',  synth: 'flutter' },
+      { id: 'bee',    hab: 'sky',    emoji: '🐝', name: 'Arı',        soundWord: 'Vızzz vızzz!',  food: '🌼', foodName: 'çiçek',  synth: 'buzz' },
     ];
 
-    const STICKER_IDS = ['cat','dog','cow','sheep','duck','rabbit','lion','bear','monkey','frog','dolph','whale'];
-    const ALL_FOODS = ['🐟','🦴','🌿','🥕','🍯','🍌','🍞','🥜','🥬','🍀','🍖','🦐'];
+    const ALL_FOODS = ['🐟','🦴','🌿','🍀','🍞','🥕','🍎','🌽','🍖','🍯','🍌','🥜','🥬','🌸'];
     const PRAISE = ['Aferin!', 'Harikasın!', 'Süpersin!', 'Çok güzel!', 'Yaşasın!'];
+    const DEFAULT_BG = 'linear-gradient(160deg, #fff5e6 0%, #ffebf5 48%, #dff4ff 100%)';
 
-    // ==================== KAYIT (Yalnızca Cihaz İçi) ====================
-    const SAVE_KEY = 'minik_hayvanlar_v1';
+    // ==================== KAYIT ====================
+    const SAVE_KEY = 'minik_hayvanlar_v2';
     function loadSave() {
       const def = { stars: 0, stickers: [], sfx: true, voice: true };
       try {
-        const raw = localStorage.getItem(SAVE_KEY);
+        const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('minik_hayvanlar_v1');
         if (!raw) return def;
         const d = JSON.parse(raw);
-        return {
-          stars: Number(d.stars) || 0,
-          stickers: Array.isArray(d.stickers) ? d.stickers : [],
-          sfx: d.sfx !== false,
-          voice: d.voice !== false,
-        };
+        return { stars: Number(d.stars) || 0, stickers: Array.isArray(d.stickers) ? d.stickers : [], sfx: d.sfx !== false, voice: d.voice !== false };
       } catch { return def; }
     }
     let save = loadSave();
@@ -739,60 +899,51 @@
     function tone(type, f1, f2, dur, vol = 0.12, delay = 0) {
       if (!save.sfx || !audioCtx) return;
       const t = audioCtx.currentTime + delay;
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(f1, t);
+      const osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+      osc.type = type; osc.frequency.setValueAtTime(f1, t);
       if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(40, f2), t + dur);
-      gain.gain.setValueAtTime(0.001, t);
-      gain.gain.linearRampToValueAtTime(vol, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-      osc.connect(gain).connect(audioCtx.destination);
-      osc.start(t);
-      osc.stop(t + dur + 0.03);
+      g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      osc.connect(g).connect(audioCtx.destination); osc.start(t); osc.stop(t + dur + 0.03);
     }
 
     function playAnimalSynth(kind) {
       if (!save.sfx || !audioCtx) return;
       switch (kind) {
-        case 'meow':    tone('sine', 520, 760, 0.18, 0.12); tone('sine', 760, 460, 0.24, 0.12, 0.16); break;
+        case 'meow':    tone('sine', 520, 760, 0.18, 0.12); tone('sine', 760, 440, 0.26, 0.12, 0.16); break;
         case 'bark':    tone('sawtooth', 260, 140, 0.11, 0.09); tone('sawtooth', 290, 150, 0.12, 0.09, 0.17); break;
-        case 'moo':     tone('sawtooth', 145, 118, 0.55, 0.08); break;
-        case 'baa':     tone('triangle', 360, 320, 0.14, 0.1); tone('triangle', 350, 300, 0.14, 0.1, 0.14); tone('triangle', 340, 290, 0.16, 0.1, 0.28); break;
+        case 'moo':     tone('sawtooth', 142, 112, 0.58, 0.08); break;
+        case 'baa':     tone('triangle', 360, 320, 0.13, 0.1); tone('triangle', 350, 300, 0.13, 0.1, 0.13); tone('triangle', 340, 290, 0.15, 0.1, 0.26); break;
         case 'quack':   tone('square', 420, 300, 0.11, 0.07); tone('square', 440, 310, 0.11, 0.07, 0.16); break;
-        case 'squeak':  tone('sine', 880, 1320, 0.12, 0.08); tone('sine', 960, 1420, 0.12, 0.08, 0.15); break;
-        case 'roar':    tone('sawtooth', 180, 82, 0.48, 0.1); break;
-        case 'growl':   tone('sawtooth', 130, 95, 0.35, 0.08); break;
-        case 'chimp':   tone('sine', 500, 820, 0.12, 0.09); tone('sine', 620, 940, 0.12, 0.09, 0.15); break;
+        case 'squeak':  tone('sine', 880, 1340, 0.11, 0.08); tone('sine', 960, 1440, 0.11, 0.08, 0.14); break;
+        case 'neigh':   tone('sawtooth', 420, 680, 0.16, 0.07); tone('sawtooth', 640, 320, 0.3, 0.07, 0.15); break;
+        case 'cluck':   tone('triangle', 580, 760, 0.08, 0.09); tone('triangle', 640, 820, 0.08, 0.09, 0.12); tone('triangle', 720, 960, 0.12, 0.09, 0.24); break;
+        case 'roar':    tone('sawtooth', 180, 78, 0.5, 0.11); break;
+        case 'growl':   tone('sawtooth', 128, 92, 0.38, 0.09); break;
+        case 'chimp':   tone('sine', 500, 840, 0.11, 0.09); tone('sine', 620, 960, 0.11, 0.09, 0.14); break;
+        case 'trumpet': tone('sawtooth', 260, 540, 0.36, 0.08); break;
         case 'ribbit':  tone('triangle', 200, 340, 0.1, 0.11); tone('triangle', 190, 320, 0.11, 0.11, 0.16); break;
+        case 'bubble':  tone('sine', 340, 780, 0.12, 0.08); tone('sine', 420, 920, 0.12, 0.08, 0.13); break;
+        case 'chirp':   tone('sine', 1100, 1680, 0.12, 0.07); tone('sine', 1220, 1800, 0.12, 0.07, 0.14); break;
+        case 'whale':   tone('sine', 240, 138, 0.64, 0.1); break;
         case 'hoot':    tone('sine', 340, 280, 0.28, 0.1); tone('sine', 320, 260, 0.32, 0.1, 0.34); break;
-        case 'trumpet': tone('sawtooth', 260, 520, 0.34, 0.08); break;
-        case 'bubble':  tone('sine', 340, 760, 0.12, 0.08); tone('sine', 420, 920, 0.12, 0.08, 0.13); break;
-        case 'chirp':   tone('sine', 1100, 1650, 0.12, 0.07); tone('sine', 1200, 1780, 0.12, 0.07, 0.14); break;
-        case 'whale':   tone('sine', 240, 140, 0.62, 0.1); break;
-        case 'click':   tone('triangle', 720, 480, 0.06, 0.08); tone('triangle', 780, 520, 0.06, 0.08, 0.11); break;
+        case 'flutter': tone('sine', 640, 980, 0.1, 0.06); tone('sine', 760, 1120, 0.1, 0.06, 0.11); tone('sine', 880, 1260, 0.12, 0.06, 0.22); break;
+        case 'buzz':    tone('sawtooth', 220, 260, 0.16, 0.055); tone('sawtooth', 250, 210, 0.18, 0.055, 0.16); break;
         default:        tone('sine', 440, 560, 0.18, 0.09);
       }
     }
 
-    function playCelebrate() {
-      [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.16, 0.1, i * 0.07));
-    }
-    function playGentleNope() {
-      tone('sine', 290, 240, 0.16, 0.07);
-    }
-    function playPop() {
-      tone('sine', 520, 760, 0.08, 0.07);
-    }
+    function playCelebrate() { [523, 659, 784, 1046].forEach((f, i) => tone('triangle', f, f, 0.16, 0.1, i * 0.07)); }
+    function playBubblePop() { tone('sine', 480, 1280, 0.09, 0.11); }
+    function playGentleNope() { tone('sine', 290, 240, 0.15, 0.07); }
+    function playPop() { tone('sine', 520, 760, 0.075, 0.07); }
+    function playFlip() { tone('triangle', 420, 620, 0.06, 0.06); }
 
     function speakTR(text) {
       if (!save.voice || !('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(text);
-        u.lang = 'tr-TR';
-        u.rate = 0.92;
-        u.pitch = 1.12;
+        u.lang = 'tr-TR'; u.rate = 0.94; u.pitch = 1.12;
         const voices = window.speechSynthesis.getVoices();
         const tr = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('tr'));
         if (tr) u.voice = tr;
@@ -801,146 +952,346 @@
     }
 
     // ==================== EFEKTLER & ÖDÜL ====================
-    const fxLayer = document.getElementById('fxLayer');
+    const $ = (id) => document.getElementById(id);
+    const fxLayer = $('fxLayer');
     function spawnBurst(x, y, emojis = ['⭐','💖','✨','🎉','🌸'], count = 10) {
       for (let i = 0; i < count; i++) {
         const el = document.createElement('div');
-        el.className = 'fx-pop';
-        el.textContent = emojis[i % emojis.length];
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const dist = 60 + Math.random() * 110;
-        el.style.left = `${x}px`;
-        el.style.top = `${y}px`;
-        el.style.setProperty('--dx', `${Math.cos(angle) * dist}px`);
-        el.style.setProperty('--dy', `${Math.sin(angle) * dist - 40}px`);
+        el.className = 'fx-pop'; el.textContent = emojis[i % emojis.length];
+        const a = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+        const d = 56 + Math.random() * 112;
+        el.style.left = `${x}px`; el.style.top = `${y}px`;
+        el.style.setProperty('--dx', `${Math.cos(a) * d}px`);
+        el.style.setProperty('--dy', `${Math.sin(a) * d - 40}px`);
         el.style.setProperty('--rot', `${(Math.random() - 0.5) * 90}deg`);
-        fxLayer.appendChild(el);
-        setTimeout(() => el.remove(), 980);
+        fxLayer.appendChild(el); setTimeout(() => el.remove(), 930);
       }
     }
 
-    function awardStar(animalId, originEl) {
+    function awardStar(animalId, el) {
       save.stars += 1;
-      if (animalId && STICKER_IDS.includes(animalId) && !save.stickers.includes(animalId)) {
-        save.stickers.push(animalId);
-      }
-      persist();
-      updateHeader();
-      playCelebrate();
-      if (originEl) {
-        const r = originEl.getBoundingClientRect();
+      if (animalId && !save.stickers.includes(animalId)) save.stickers.push(animalId);
+      persist(); updateHeader(); playCelebrate();
+      if (el) {
+        const r = el.getBoundingClientRect();
         spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ['⭐','💖','✨','🎉','🦋'], 12);
       } else {
-        spawnBurst(window.innerWidth / 2, window.innerHeight / 2, ['⭐','💖','✨','🎉'], 12);
+        spawnBurst(window.innerWidth / 2, window.innerHeight / 2);
       }
     }
 
     // ==================== EKRAN YÖNETİMİ ====================
-    const $ = (id) => document.getElementById(id);
+    const appEl = $('app');
     const screens = {
-      welcome: $('welcomeScreen'),
-      menu: $('menuScreen'),
-      explore: $('exploreScreen'),
-      quiz: $('quizScreen'),
-      feed: $('feedScreen'),
-      shadow: $('shadowScreen'),
-      album: $('albumScreen'),
+      welcome: $('welcomeScreen'), menu: $('menuScreen'), gallery: $('galleryScreen'),
+      bubble: $('bubbleScreen'), match: $('matchScreen'), quiz: $('quizScreen'),
+      feed: $('feedScreen'), shadow: $('shadowScreen'), album: $('albumScreen'),
     };
-    const topbar = $('topbar');
-    const starCount = $('starCount');
-    const albumCountBadge = $('albumCountBadge');
-    const soundBtn = $('soundBtn');
+    let activeScreen = 'welcome';
+    let bubbleRAF = null;
 
     function updateHeader() {
-      starCount.textContent = String(save.stars);
-      albumCountBadge.textContent = `(${save.stickers.length}/${STICKER_IDS.length})`;
-      soundBtn.textContent = save.sfx || save.voice ? '🔊' : '🔇';
+      $('starCount').textContent = String(save.stars);
+      $('albumCountBadge').textContent = `(${save.stickers.length}/${ANIMALS.length})`;
+      $('soundBtn').textContent = save.sfx || save.voice ? '🔊' : '🔇';
     }
 
     function showScreen(name) {
+      stopBubbles();
+      activeScreen = name;
       Object.entries(screens).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
-      topbar.classList.toggle('hidden', name === 'welcome');
+      $('topbar').classList.toggle('hidden', name === 'welcome');
       $('homeBtn').style.visibility = name === 'menu' ? 'hidden' : 'visible';
+      appEl.style.background = DEFAULT_BG;
       updateHeader();
-      if (name === 'explore') renderExplore();
+      if (name === 'gallery') renderGallery(false);
+      if (name === 'bubble') startBubbles();
+      if (name === 'match') setupMemory();
       if (name === 'quiz') nextQuiz();
       if (name === 'feed') nextFeed();
       if (name === 'shadow') nextShadow();
       if (name === 'album') renderAlbum();
     }
 
-    // ==================== 1. KEŞFET & SESLER ====================
-    let currentHab = 'farm';
-    function renderExplore() {
-      document.querySelectorAll('.hab-btn').forEach((b) => b.classList.toggle('active', b.dataset.hab === currentHab));
-      const grid = $('animalGrid');
-      grid.innerHTML = '';
-      ANIMALS.filter((a) => a.hab === currentHab).forEach((a) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'animal-tile';
-        btn.innerHTML = `<span class="a-emoji">${a.emoji}</span><span class="a-name">${a.name}</span>`;
-        btn.addEventListener('click', () => {
-          unlockAudio();
-          btn.classList.remove('jump');
-          void btn.offsetWidth;
-          btn.classList.add('jump');
-          $('speechBubble').textContent = `${a.emoji} ${a.name}: "${a.soundWord}"`;
-          playAnimalSynth(a.synth);
-          setTimeout(() => speakTR(`${a.name}! ${a.soundWord}`), 260);
-          const r = btn.getBoundingClientRect();
-          spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ['💖','✨','🎵'], 6);
-        });
-        grid.appendChild(btn);
+    // ==================== 1. YANA KAYDIRMALI 20 HAYVAN GALERİSİ ====================
+    let galIdx = 0;
+    const heroCard = $('heroCard');
+
+    function buildDots() {
+      const strip = $('dotStrip');
+      strip.innerHTML = '';
+      ANIMALS.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.type = 'button';
+        d.className = `g-dot${i === galIdx ? ' active' : ''}`;
+        d.setAttribute('aria-label', `${i + 1}. hayvan`);
+        d.addEventListener('click', () => { unlockAudio(); changeAnimal(i - galIdx, true); });
+        strip.appendChild(d);
       });
     }
 
-    document.querySelectorAll('.hab-btn').forEach((b) => {
+    function renderGallery(speakName = true) {
+      const a = ANIMALS[galIdx];
+      const hm = HAB_META[a.hab];
+      appEl.style.background = hm.bg;
+      heroCard.style.setProperty('--card-tint', hm.tint);
+      $('galHabBadge').textContent = hm.label;
+      $('galCounter').textContent = `${galIdx + 1} / ${ANIMALS.length}`;
+      $('galEmoji').textContent = a.emoji;
+      $('galName').textContent = a.name;
+      $('galSoundWord').textContent = a.soundWord;
+      if (!save.stickers.includes(a.id)) { save.stickers.push(a.id); persist(); updateHeader(); }
+      buildDots();
+      if (speakName) {
+        playPop();
+        speakTR(a.name); // Her değiştiğinde otomatik hayvanın ismi söylenir!
+      }
+    }
+
+    function changeAnimal(step, jumpDirect = false) {
+      const target = jumpDirect ? (galIdx + step) : (galIdx + step + ANIMALS.length) % ANIMALS.length;
+      const dir = step >= 0 ? -1 : 1;
+      heroCard.style.opacity = '0.25';
+      heroCard.style.transform = `translateX(${dir * 75}px) rotate(${dir * 6}deg)`;
+      setTimeout(() => {
+        galIdx = (target + ANIMALS.length) % ANIMALS.length;
+        renderGallery(true);
+        heroCard.style.transition = 'none';
+        heroCard.style.transform = `translateX(${-dir * 75}px) rotate(${-dir * 6}deg)`;
+        void heroCard.offsetWidth;
+        heroCard.style.transition = '';
+        heroCard.style.opacity = '1';
+        heroCard.style.transform = 'translateX(0) rotate(0deg)';
+      }, 115);
+    }
+
+    function playCurrentAnimalSound() {
+      unlockAudio();
+      const a = ANIMALS[galIdx];
+      const em = $('galEmoji');
+      em.classList.remove('jump'); void em.offsetWidth; em.classList.add('jump');
+      playAnimalSynth(a.synth);
+      setTimeout(() => speakTR(a.soundWord), 320);
+      const r = em.getBoundingClientRect();
+      spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ['🎵','💖','✨'], 7);
+    }
+
+    $('galSoundBtn').addEventListener('click', (e) => { e.stopPropagation(); playCurrentAnimalSound(); });
+    $('galEmoji').addEventListener('click', () => playCurrentAnimalSound());
+    $('prevAnimalBtn').addEventListener('click', () => { unlockAudio(); changeAnimal(-1); });
+    $('nextAnimalBtn').addEventListener('click', () => { unlockAudio(); changeAnimal(1); });
+
+    // Parmakla sağa-sola kaydırma fiziği
+    let dragX = null, dragging = false, startDragX = 0;
+    heroCard.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('#galSoundBtn')) return;
+      unlockAudio();
+      startDragX = e.clientX; dragX = 0; dragging = true;
+      heroCard.classList.add('dragging');
+      heroCard.setPointerCapture?.(e.pointerId);
+    });
+    heroCard.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      dragX = e.clientX - startDragX;
+      heroCard.style.transform = `translateX(${dragX}px) rotate(${dragX * 0.045}deg)`;
+    });
+    function endDrag() {
+      if (!dragging) return;
+      dragging = false;
+      heroCard.classList.remove('dragging');
+      if (Math.abs(dragX) > 60) {
+        changeAnimal(dragX < 0 ? 1 : -1);
+      } else {
+        heroCard.style.transform = 'translateX(0) rotate(0deg)';
+      }
+      dragX = null;
+    }
+    heroCard.addEventListener('pointerup', endDrag);
+    heroCard.addEventListener('pointercancel', endDrag);
+
+    window.addEventListener('keydown', (e) => {
+      if (activeScreen !== 'gallery') return;
+      if (e.key === 'ArrowRight') changeAnimal(1);
+      if (e.key === 'ArrowLeft') changeAnimal(-1);
+      if (e.key === ' ') { e.preventDefault(); playCurrentAnimalSound(); }
+    });
+
+    // ==================== 2. BALON PATLATMA ====================
+    const BUBBLE_COLORS = [
+      'rgba(255, 130, 185, 0.55)', 'rgba(95, 200, 255, 0.55)',
+      'rgba(120, 232, 178, 0.55)', 'rgba(255, 210, 95, 0.55)',
+      'rgba(195, 150, 255, 0.55)',
+    ];
+    let bubbles = [];
+    let bubbleSpawnTimer = 0;
+    let bubbleLastTime = 0;
+    let bubblePopCount = 0;
+
+    function spawnBubble() {
+      const arena = $('bubbleArena');
+      const aw = arena.clientWidth || window.innerWidth;
+      const ah = arena.clientHeight || window.innerHeight * 0.78;
+      const size = 84 + Math.random() * 34;
+      const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'bubble';
+      el.style.width = `${size}px`;
+      el.style.height = `${size}px`;
+      el.style.setProperty('--bcol', BUBBLE_COLORS[Math.floor(Math.random() * BUBBLE_COLORS.length)]);
+      el.innerHTML = `<span>${a.emoji}</span>`;
+      const b = {
+        el, x: 16 + Math.random() * Math.max(40, aw - size - 32), y: ah + 20,
+        size, spd: 56 + Math.random() * 44, sway: Math.random() * Math.PI * 2,
+        animal: a, popped: false,
+      };
+      el.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        if (b.popped) return;
+        b.popped = true;
+        unlockAudio();
+        playBubblePop();
+        bubblePopCount++;
+        $('bubblePopped').textContent = String(bubblePopCount);
+        const r = el.getBoundingClientRect();
+        spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ['🫧','✨','⭐','💖'], 8);
+        el.classList.add('pop');
+        speakTR(a.name);
+        if (bubblePopCount % 5 === 0) awardStar(a.id, el);
+        setTimeout(() => el.remove(), 220);
+      });
+      arena.appendChild(el);
+      bubbles.push(b);
+    }
+
+    function bubbleLoop(now) {
+      const dt = Math.min(0.05, Math.max(0.001, (now - bubbleLastTime) / 1000));
+      bubbleLastTime = now;
+      bubbleSpawnTimer -= dt;
+      if (bubbleSpawnTimer <= 0 && bubbles.length < 10) {
+        spawnBubble();
+        bubbleSpawnTimer = 0.85 + Math.random() * 0.55;
+      }
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        if (b.popped) { bubbles.splice(i, 1); continue; }
+        b.y -= b.spd * dt;
+        b.sway += dt * 1.9;
+        const ox = Math.sin(b.sway) * 14;
+        b.el.style.transform = `translate3d(${b.x + ox}px, ${b.y}px, 0)`;
+        if (b.y < -b.size - 30) { b.el.remove(); bubbles.splice(i, 1); }
+      }
+      bubbleRAF = requestAnimationFrame(bubbleLoop);
+    }
+
+    function startBubbles() {
+      stopBubbles();
+      $('bubbleArena').innerHTML = '';
+      bubbles = []; bubbleSpawnTimer = 0.1; bubblePopCount = 0;
+      $('bubblePopped').textContent = '0';
+      speakTR('Balonları patlatalım!');
+      for (let i = 0; i < 4; i++) {
+        spawnBubble();
+        bubbles[i].y = (window.innerHeight * 0.25) + i * 95;
+      }
+      bubbleLastTime = performance.now();
+      bubbleRAF = requestAnimationFrame(bubbleLoop);
+    }
+
+    function stopBubbles() {
+      if (bubbleRAF) { cancelAnimationFrame(bubbleRAF); bubbleRAF = null; }
+    }
+
+    // ==================== 3. HAFIZA EŞLEŞTİRME ====================
+    let memPairs = 3, flipped = [], matchedCount = 0, memLock = false;
+    function pickRandom(arr, n) { return [...arr].sort(() => Math.random() - 0.5).slice(0, n); }
+
+    function setupMemory() {
+      flipped = []; matchedCount = 0; memLock = false;
+      const grid = $('memoryGrid');
+      grid.className = `memory-grid${memPairs === 4 ? ' cols-4' : ''}`;
+      grid.innerHTML = '';
+      const chosen = pickRandom(ANIMALS, memPairs);
+      const deck = [...chosen, ...chosen].sort(() => Math.random() - 0.5);
+      speakTR('Aynı hayvanları eşleştirelim!');
+
+      deck.forEach((a) => {
+        const card = document.createElement('div');
+        card.className = 'mem-card';
+        card.innerHTML = `
+          <div class="mem-face mem-front">?</div>
+          <div class="mem-face mem-back"><span>${a.emoji}</span><span class="mem-name">${a.name}</span></div>
+        `;
+        card.addEventListener('click', () => {
+          if (memLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+          unlockAudio(); playFlip();
+          card.classList.add('flipped');
+          speakTR(a.name);
+          flipped.push({ card, animal: a });
+
+          if (flipped.length === 2) {
+            memLock = true;
+            const [c1, c2] = flipped;
+            if (c1.animal.id === c2.animal.id) {
+              setTimeout(() => {
+                c1.card.classList.add('matched'); c2.card.classList.add('matched');
+                playAnimalSynth(c1.animal.synth);
+                awardStar(c1.animal.id, c2.card);
+                matchedCount++;
+                flipped = []; memLock = false;
+                if (matchedCount === memPairs) {
+                  setTimeout(() => speakTR('Tebrikler! Hepsini buldun!'), 300);
+                  setTimeout(setupMemory, 1850);
+                }
+              }, 380);
+            } else {
+              setTimeout(() => {
+                playGentleNope();
+                c1.card.classList.remove('flipped'); c2.card.classList.remove('flipped');
+                flipped = []; memLock = false;
+              }, 900);
+            }
+          }
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.lvl-btn').forEach((b) => {
       b.addEventListener('click', () => {
         unlockAudio(); playPop();
-        currentHab = b.dataset.hab;
-        renderExplore();
-        speakTR(currentHab === 'farm' ? 'Çiftlik hayvanları' : currentHab === 'forest' ? 'Orman hayvanları' : 'Deniz canlıları');
+        memPairs = Number(b.dataset.pairs);
+        document.querySelectorAll('.lvl-btn').forEach((x) => x.classList.toggle('active', x === b));
+        setupMemory();
       });
     });
 
-    // ==================== 2. BU HANGİ HAYVAN? (SES QUIZ) ====================
-    let quizTarget = null;
-    let quizLocked = false;
-    function pickRandom(arr, n) {
-      return [...arr].sort(() => Math.random() - 0.5).slice(0, n);
-    }
+    // ==================== 4. SES QUİZİ ====================
+    let quizTarget = null, quizLocked = false;
     function playQuizPrompt() {
       if (!quizTarget) return;
       playAnimalSynth(quizTarget.synth);
-      setTimeout(() => speakTR(`Bu ses kime ait?`), 420);
+      setTimeout(() => speakTR('Bu ses kime ait?'), 420);
     }
     function nextQuiz() {
       quizLocked = false;
-      const pool = ANIMALS.filter((a) => a.hab !== 'sea'); // En belirgin sesler
+      const pool = ANIMALS.filter((a) => a.hab !== 'sea');
       const opts = pickRandom(pool, 3);
       quizTarget = opts[Math.floor(Math.random() * opts.length)];
-      const row = $('quizChoices');
-      row.innerHTML = '';
+      const row = $('quizChoices'); row.innerHTML = '';
       opts.forEach((a) => {
         const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'choice-card';
+        card.type = 'button'; card.className = 'choice-card';
         card.innerHTML = `<span class="c-emoji">${a.emoji}</span><span class="c-name">${a.name}</span>`;
         card.addEventListener('click', () => {
-          if (quizLocked) return;
-          unlockAudio();
+          if (quizLocked) return; unlockAudio();
           if (a.id === quizTarget.id) {
-            quizLocked = true;
-            card.classList.add('correct');
-            const p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-            speakTR(`${p} Bu ${a.name}!`);
-            awardStar(a.id, card);
-            setTimeout(nextQuiz, 1450);
+            quizLocked = true; card.classList.add('correct');
+            speakTR(`${PRAISE[Math.floor(Math.random() * PRAISE.length)]} Bu ${a.name}!`);
+            awardStar(a.id, card); setTimeout(nextQuiz, 1450);
           } else {
             card.classList.remove('wobble'); void card.offsetWidth; card.classList.add('wobble');
-            playGentleNope();
-            speakTR(`Tekrar deneyelim!`);
+            playGentleNope(); speakTR('Tekrar deneyelim!');
           }
         });
         row.appendChild(card);
@@ -949,146 +1300,108 @@
     }
     $('replayQuizBtn').addEventListener('click', () => { unlockAudio(); playQuizPrompt(); });
 
-    // ==================== 3. BESLE BENİ! ====================
-    let feedTarget = null;
-    let feedLocked = false;
+    // ==================== 5. BESLE BENİ ====================
+    let feedTarget = null, feedLocked = false;
     function nextFeed() {
       feedLocked = false;
-      feedTarget = ANIMALS[Math.floor(Math.random() * 12)];
+      feedTarget = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
       $('feedAnimalEmoji').textContent = feedTarget.emoji;
       $('feedAnimalEmoji').classList.remove('happy');
       $('feedAnimalName').textContent = feedTarget.name;
       $('feedWantEmoji').textContent = feedTarget.food;
       $('feedPromptText').textContent = `Bana ${feedTarget.foodName} ver!`;
       speakTR(`${feedTarget.name} acıktı! Ona ${feedTarget.foodName} verelim.`);
-
-      const distractors = pickRandom(ALL_FOODS.filter((f) => f !== feedTarget.food), 2);
-      const foods = [feedTarget.food, ...distractors].sort(() => Math.random() - 0.5);
-      const row = $('foodRow');
-      row.innerHTML = '';
+      const foods = [feedTarget.food, ...pickRandom(ALL_FOODS.filter((f) => f !== feedTarget.food), 2)].sort(() => Math.random() - 0.5);
+      const row = $('foodRow'); row.innerHTML = '';
       foods.forEach((f) => {
         const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'food-btn';
-        btn.textContent = f;
+        btn.type = 'button'; btn.className = 'food-btn'; btn.textContent = f;
         btn.addEventListener('click', () => {
-          if (feedLocked) return;
-          unlockAudio();
+          if (feedLocked) return; unlockAudio();
           if (f === feedTarget.food) {
-            feedLocked = true;
-            $('feedAnimalEmoji').classList.add('happy');
-            $('feedPromptText').textContent = `Ham ham! Teşekkürler!`;
+            feedLocked = true; $('feedAnimalEmoji').classList.add('happy');
+            $('feedPromptText').textContent = 'Ham ham! Teşekkürler!';
             playAnimalSynth(feedTarget.synth);
-            setTimeout(() => speakTR(`Ham ham! Teşekkürler!`), 280);
-            awardStar(feedTarget.id, $('feedAnimalEmoji'));
-            setTimeout(nextFeed, 1600);
+            setTimeout(() => speakTR('Ham ham! Teşekkürler!'), 280);
+            awardStar(feedTarget.id, $('feedAnimalEmoji')); setTimeout(nextFeed, 1600);
           } else {
             btn.classList.remove('wobble'); void btn.offsetWidth; btn.classList.add('wobble');
-            playGentleNope();
-            speakTR(`Ben ${feedTarget.foodName} istiyorum!`);
+            playGentleNope(); speakTR(`Ben ${feedTarget.foodName} istiyorum!`);
           }
         });
         row.appendChild(btn);
       });
     }
     $('feedAnimalEmoji').addEventListener('click', () => {
-      if (!feedTarget) return;
-      unlockAudio();
-      playAnimalSynth(feedTarget.synth);
+      if (!feedTarget) return; unlockAudio(); playAnimalSynth(feedTarget.synth);
       $('feedAnimalEmoji').classList.remove('happy'); void $('feedAnimalEmoji').offsetWidth; $('feedAnimalEmoji').classList.add('happy');
     });
 
-    // ==================== 4. GÖLGEYİ BUL ====================
-    let shadowTarget = null;
-    let shadowLocked = false;
+    // ==================== 6. GÖLGEYİ BUL ====================
+    let shadowTarget = null, shadowLocked = false;
     function nextShadow() {
       shadowLocked = false;
       const opts = pickRandom(ANIMALS, 3);
       shadowTarget = opts[Math.floor(Math.random() * opts.length)];
-      const se = $('shadowEmoji');
-      se.textContent = shadowTarget.emoji;
-      se.classList.remove('revealed');
-      speakTR('Bu gölge hangi hayvana ait?');
-
-      const row = $('shadowChoices');
-      row.innerHTML = '';
+      const se = $('shadowEmoji'); se.textContent = shadowTarget.emoji; se.classList.remove('revealed');
+      speakTR('Bu gölge kimin?');
+      const row = $('shadowChoices'); row.innerHTML = '';
       opts.forEach((a) => {
         const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'choice-card';
+        card.type = 'button'; card.className = 'choice-card';
         card.innerHTML = `<span class="c-emoji">${a.emoji}</span><span class="c-name">${a.name}</span>`;
         card.addEventListener('click', () => {
-          if (shadowLocked) return;
-          unlockAudio();
+          if (shadowLocked) return; unlockAudio();
           if (a.id === shadowTarget.id) {
-            shadowLocked = true;
-            se.classList.add('revealed');
-            card.classList.add('correct');
-            const p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
-            speakTR(`${p} ${a.name}!`);
-            awardStar(a.id, se);
-            setTimeout(nextShadow, 1450);
+            shadowLocked = true; se.classList.add('revealed'); card.classList.add('correct');
+            speakTR(`${PRAISE[Math.floor(Math.random() * PRAISE.length)]} ${a.name}!`);
+            awardStar(a.id, se); setTimeout(nextShadow, 1450);
           } else {
             card.classList.remove('wobble'); void card.offsetWidth; card.classList.add('wobble');
-            playGentleNope();
-            speakTR('Bir daha bakalım!');
+            playGentleNope(); speakTR('Bir daha bakalım!');
           }
         });
         row.appendChild(card);
       });
     }
 
-    // ==================== 5. ÇIKARTMA ALBÜMÜ ====================
+    // ==================== 7. 20'Lİ ÇIKARTMA ALBÜMÜ ====================
     function renderAlbum() {
-      const grid = $('albumGrid');
-      grid.innerHTML = '';
-      STICKER_IDS.forEach((id) => {
-        const a = ANIMALS.find((x) => x.id === id);
-        if (!a) return;
-        const unlocked = save.stickers.includes(id);
+      const grid = $('albumGrid'); grid.innerHTML = '';
+      ANIMALS.forEach((a) => {
+        const unlocked = save.stickers.includes(a.id);
         const slot = document.createElement('div');
         slot.className = `sticker-slot ${unlocked ? 'unlocked' : 'locked'}`;
-        slot.innerHTML = `<span>${unlocked ? a.emoji : '❓'}</span>`;
+        slot.textContent = unlocked ? a.emoji : '❓';
         slot.addEventListener('click', () => {
           unlockAudio();
           if (unlocked) {
-            playAnimalSynth(a.synth);
-            speakTR(`${a.name}!`);
+            playAnimalSynth(a.synth); speakTR(a.name);
             const r = slot.getBoundingClientRect();
             spawnBurst(r.left + r.width / 2, r.top + r.height / 2, ['✨','💖'], 5);
           } else {
-            playPop();
-            speakTR('Oyun oynayıp bu çıkartmayı açalım!');
+            playPop(); speakTR('Oyun oynayıp bu çıkartmayı açalım!');
           }
         });
         grid.appendChild(slot);
       });
     }
 
-    // ==================== EBEVEYN KİLİDİ (Families Policy Uyumlu) ====================
+    // ==================== EBEVEYN KİLİDİ ====================
     function openParentGate() {
-      const a = 2 + Math.floor(Math.random() * 8);
-      const b = 2 + Math.floor(Math.random() * 7);
-      const ans = a + b;
+      const a = 2 + Math.floor(Math.random() * 8), b = 2 + Math.floor(Math.random() * 7), ans = a + b;
       const opts = [ans, ans + 1 + Math.floor(Math.random() * 2), Math.max(1, ans - 1 - Math.floor(Math.random() * 2))].sort(() => Math.random() - 0.5);
       $('mathQuestion').textContent = `${a} + ${b} = ?`;
-      const box = $('mathChoices');
-      box.innerHTML = '';
+      const box = $('mathChoices'); box.innerHTML = '';
       opts.forEach((n) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'num-btn';
-        btn.textContent = String(n);
+        const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'num-btn'; btn.textContent = String(n);
         btn.addEventListener('click', () => {
           if (n === ans) {
             $('parentGateModal').classList.add('hidden');
             $('toggleVoiceBtn').textContent = save.voice ? 'AÇIK' : 'KAPALI';
             $('toggleSfxBtn').textContent = save.sfx ? 'AÇIK' : 'KAPALI';
             $('parentSettingsModal').classList.remove('hidden');
-          } else {
-            playGentleNope();
-            $('parentGateModal').classList.add('hidden');
-          }
+          } else { playGentleNope(); $('parentGateModal').classList.add('hidden'); }
         });
         box.appendChild(btn);
       });
@@ -1096,37 +1409,17 @@
     }
 
     // ==================== BUTONLAR ====================
-    $('enterBtn').addEventListener('click', () => {
-      unlockAudio(); playCelebrate();
-      speakTR('Merhaba! Minik Hayvanlara hoş geldin!');
-      showScreen('menu');
-    });
+    $('enterBtn').addEventListener('click', () => { unlockAudio(); playCelebrate(); speakTR('Merhaba! Minik Hayvanlara hoş geldin!'); showScreen('menu'); });
     $('homeBtn').addEventListener('click', () => { unlockAudio(); playPop(); showScreen('menu'); });
     $('albumOpenBtn').addEventListener('click', () => { unlockAudio(); playPop(); showScreen('album'); });
-    document.querySelectorAll('.mode-card').forEach((c) => {
-      c.addEventListener('click', () => { unlockAudio(); playPop(); showScreen(c.dataset.go); });
-    });
-    soundBtn.addEventListener('click', () => {
-      unlockAudio();
-      const on = !(save.sfx || save.voice);
-      save.sfx = on; save.voice = on; persist(); updateHeader();
-    });
+    document.querySelectorAll('.mode-card').forEach((c) => c.addEventListener('click', () => { unlockAudio(); playPop(); showScreen(c.dataset.go); }));
+    $('soundBtn').addEventListener('click', () => { unlockAudio(); const on = !(save.sfx || save.voice); save.sfx = on; save.voice = on; persist(); updateHeader(); });
     $('parentBtn').addEventListener('click', () => { unlockAudio(); openParentGate(); });
     $('cancelGateBtn').addEventListener('click', () => $('parentGateModal').classList.add('hidden'));
     $('closeSettingsBtn').addEventListener('click', () => $('parentSettingsModal').classList.add('hidden'));
-    $('toggleVoiceBtn').addEventListener('click', () => {
-      save.voice = !save.voice; persist();
-      $('toggleVoiceBtn').textContent = save.voice ? 'AÇIK' : 'KAPALI'; updateHeader();
-    });
-    $('toggleSfxBtn').addEventListener('click', () => {
-      save.sfx = !save.sfx; persist();
-      $('toggleSfxBtn').textContent = save.sfx ? 'AÇIK' : 'KAPALI'; updateHeader();
-    });
-    $('resetProgressBtn').addEventListener('click', () => {
-      save.stars = 0; save.stickers = []; persist(); updateHeader();
-      $('parentSettingsModal').classList.add('hidden');
-      showScreen('menu');
-    });
+    $('toggleVoiceBtn').addEventListener('click', () => { save.voice = !save.voice; persist(); $('toggleVoiceBtn').textContent = save.voice ? 'AÇIK' : 'KAPALI'; updateHeader(); });
+    $('toggleSfxBtn').addEventListener('click', () => { save.sfx = !save.sfx; persist(); $('toggleSfxBtn').textContent = save.sfx ? 'AÇIK' : 'KAPALI'; updateHeader(); });
+    $('resetProgressBtn').addEventListener('click', () => { save.stars = 0; save.stickers = []; persist(); updateHeader(); $('parentSettingsModal').classList.add('hidden'); showScreen('menu'); });
 
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.protocol === 'http:')) {
       window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
